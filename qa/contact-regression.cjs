@@ -6,10 +6,11 @@ const ts = require('typescript');
 function loadSource(path, requireDependency, env = {}) {
   const module = { exports: {} };
   const source = ts.transpileModule(fs.readFileSync(path, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+    fileName: path,
+    compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   }).outputText;
   vm.runInNewContext(source, {
-    module, exports: module.exports, require: requireDependency,
+    module, exports: module.exports, require: requireDependency, URL,
     process: { env }, console: { error() {} },
   });
   return module.exports;
@@ -47,6 +48,28 @@ function loadSource(path, requireDependency, env = {}) {
   for (const file of ['app/contact/page.tsx', 'components/Footer.tsx', 'lib/seo.ts']) {
     assert(!fs.readFileSync(file, 'utf8').replace(/\D/g, '').includes('7802152887'), `${file} must not expose the removed personal phone`);
   }
+  const React = require('react');
+  const { renderToStaticMarkup } = require('react-dom/server');
+  function renderBooking(value) {
+    const { default: ContactPage } = loadSource('app/contact/page.tsx', name => {
+      if (name === 'next/link') return { default: 'a' };
+      if (name === '@/lib/site-links') return { APP_CUSTOMER_SIGN_IN_URL: '/signin' };
+      if (name === '@/lib/contact-email') return contactModule;
+      if (name === 'react' || name === 'react/jsx-runtime') return require(name);
+      throw new Error(`Unexpected contact page dependency: ${name}`);
+    }, { NEXT_PUBLIC_LEAD_BOOKING_URL: value });
+    return renderToStaticMarkup(React.createElement(ContactPage));
+  }
+  const publicScheduler = 'https://scheduler.example.test/discovery';
+  const enabled = renderBooking(publicScheduler);
+  assert(enabled.includes('id="book"') && enabled.includes('Meet with Orville Davis'));
+  assert(enabled.includes(`href="${publicScheduler}">Choose a meeting time</a>`));
+  for (const value of [undefined, 'http://example.test', 'https://user:pass@example.test', 'invalid']) {
+    const fallback = renderBooking(value);
+    assert(fallback.includes(`href="mailto:${CONTACT_EMAIL}?subject=SyncAI%20discovery%20call">Request a meeting by email</a>`));
+    assert(!fallback.includes('Choose a meeting time'));
+  }
+
   const page = fs.readFileSync('app/contact/page.tsx', 'utf8');
   assert(!/fetch\(|<form\b|type="submit"|delivered|Message sent/.test(page), 'Public contact page must not submit to the unavailable provider or claim delivery');
   assert(page.includes('Open email app') && page.includes('Copy email draft'));
