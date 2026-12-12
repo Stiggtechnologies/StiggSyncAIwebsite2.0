@@ -8,6 +8,18 @@ import { buildContactEmailDraft, CONTACT_EMAIL, type ContactDraft } from '@/lib/
 
 const initialDraft: ContactDraft = { name: '', email: '', company: '', message: '' };
 
+function bookingPage(value: string | undefined) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+const bookingUrl = bookingPage(process.env.NEXT_PUBLIC_LEAD_BOOKING_URL);
+
 export default function ContactPage() {
   const [draft, setDraft] = useState<ContactDraft>(initialDraft);
   const [copyStatus, setCopyStatus] = useState('');
@@ -40,7 +52,14 @@ export default function ContactPage() {
             <p className="mt-6 max-w-xl text-lg leading-[1.7] text-slate-400">
               Email us to ask about team access to the platform or a single agent, arrange an evaluation or product walkthrough, or plan onboarding. Tell us about your team and the operating question you want to address.
             </p>
-            <p className="mt-6 text-sm leading-7 text-slate-300">You can contact <a href="mailto:oadavis@syncai.ca" className="text-cyan-300 underline">oadavis@syncai.ca</a>.</p>
+            <section id="book" className="mt-8 scroll-mt-24" aria-labelledby="book-heading">
+              <h2 id="book-heading" className="text-2xl font-semibold text-white">Meet with Orville Davis</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-300">Bring one downtime or maintenance problem. In a 30-minute discovery call, we’ll discuss your current process and whether a SyncAI evaluation makes sense.</p>
+              <a className="mt-4 inline-flex rounded-lg bg-cyan-300 px-5 py-3 font-semibold text-slate-950"
+                href={bookingUrl ?? `mailto:${CONTACT_EMAIL}?subject=SyncAI%20discovery%20call`}>
+                {bookingUrl ? 'Choose a meeting time' : 'Request a meeting by email'}
+              </a>
+            </section>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-start">
               <Link
                 href="/strategic-pilot"
