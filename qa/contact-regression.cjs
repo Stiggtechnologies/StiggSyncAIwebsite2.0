@@ -50,20 +50,31 @@ function loadSource(path, requireDependency, env = {}) {
   }
   const React = require('react');
   const { renderToStaticMarkup } = require('react-dom/server');
-  function renderBooking(value) {
+  function renderBooking(value, hosts) {
     const { default: ContactPage } = loadSource('app/contact/page.tsx', name => {
       if (name === 'next/link') return { default: 'a' };
       if (name === '@/lib/site-links') return { APP_CUSTOMER_SIGN_IN_URL: '/signin' };
       if (name === '@/lib/contact-email') return contactModule;
       if (name === 'react' || name === 'react/jsx-runtime') return require(name);
       throw new Error(`Unexpected contact page dependency: ${name}`);
-    }, { NEXT_PUBLIC_LEAD_BOOKING_URL: value });
+    }, { NEXT_PUBLIC_LEAD_BOOKING_URL: value, NEXT_PUBLIC_ADDITIONAL_MEETING_HOSTS: hosts });
     return renderToStaticMarkup(React.createElement(ContactPage));
   }
   const publicScheduler = 'https://scheduler.example.test/discovery';
   const enabled = renderBooking(publicScheduler);
   assert(enabled.includes('id="book"') && enabled.includes('Meet with Orville Davis'));
   assert(enabled.includes(`href="${publicScheduler}">Choose a meeting time</a>`));
+  assert(!enabled.includes('id="other-hosts"'));
+  const team = renderBooking(publicScheduler, JSON.stringify([
+    { name: 'Test Host', bookingUrl: 'https://scheduler.example.test/team' },
+    { name: 'Duplicate', bookingUrl: 'https://scheduler.example.test/team' },
+    { name: 'Invalid', bookingUrl: 'http://example.test' },
+    { name: 'Orville Davis', bookingUrl: 'https://scheduler.example.test/other' }
+  ]));
+  assert(team.includes('href="https://scheduler.example.test/team">Meet with Test Host</a>'));
+  assert.equal((team.match(/Meet with Orville Davis/g) || []).length, 1);
+  assert(!team.includes('Meet with Duplicate') && !team.includes('Meet with Invalid'));
+  assert(!renderBooking(publicScheduler, '{').includes('id="other-hosts"'));
   for (const value of [undefined, 'http://example.test', 'https://user:pass@example.test', 'invalid']) {
     const fallback = renderBooking(value);
     assert(fallback.includes(`href="mailto:${CONTACT_EMAIL}?subject=SyncAI%20discovery%20call">Request a meeting by email</a>`));

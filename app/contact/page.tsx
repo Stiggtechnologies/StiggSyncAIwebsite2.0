@@ -20,6 +20,34 @@ function bookingPage(value: string | undefined) {
 
 const bookingUrl = bookingPage(process.env.NEXT_PUBLIC_LEAD_BOOKING_URL);
 
+function additionalHosts(value: string | undefined) {
+  const hosts: { name: string; url: string }[] = [];
+  if (!value) return hosts;
+
+  let entries: unknown;
+  try {
+    entries = JSON.parse(value);
+  } catch {
+    return hosts;
+  }
+  if (!Array.isArray(entries)) return hosts;
+
+  const names = new Set(['orville davis']);
+  const urls = new Set([bookingUrl]);
+  for (const entry of entries) {
+    if (typeof entry?.name !== 'string' || typeof entry.bookingUrl !== 'string') continue;
+    const name = entry.name.trim();
+    const url = bookingPage(entry.bookingUrl);
+    if (!name || !url || names.has(name.toLowerCase()) || urls.has(url)) continue;
+    hosts.push({ name, url });
+    names.add(name.toLowerCase());
+    urls.add(url);
+  }
+  return hosts;
+}
+
+const hosts = additionalHosts(process.env.NEXT_PUBLIC_ADDITIONAL_MEETING_HOSTS);
+
 export default function ContactPage() {
   const [draft, setDraft] = useState<ContactDraft>(initialDraft);
   const [copyStatus, setCopyStatus] = useState('');
@@ -60,6 +88,18 @@ export default function ContactPage() {
                 {bookingUrl ? 'Choose a meeting time' : 'Request a meeting by email'}
               </a>
             </section>
+            {hosts.length > 0 && (
+              <section className="mt-8" aria-labelledby="other-hosts">
+                <h2 id="other-hosts" className="text-xl font-semibold text-white">Other people you can meet</h2>
+                <ul className="mt-3 space-y-2">
+                  {hosts.map(({ name, url }) => (
+                    <li key={url}>
+                      <a className="inline-block py-2 text-cyan-300 underline" href={url}>Meet with {name}</a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-start">
               <Link
                 href="/strategic-pilot"
