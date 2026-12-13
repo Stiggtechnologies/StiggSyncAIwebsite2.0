@@ -36,6 +36,7 @@ export default function DemoResourcePage() {
           Get a feel for how a question, supporting evidence and a proposed next
           action fit together before discussing SyncAI for your team.
         </p>
+        <WorkOrderExercise csv={readFileSync(join(process.cwd(), "public/examples/fleet-work-orders.csv"), "utf8")} />
         <a
           href={APP_PUBLIC_DEMO_URL}
           className="mt-9 inline-flex min-h-[48px] items-center justify-center rounded-sm bg-cyan-300 px-6 font-semibold text-ink hover:bg-cyan-200"
@@ -45,7 +46,6 @@ export default function DemoResourcePage() {
         <p className="mt-4 text-sm text-bone/60">
           Opens app.syncai.ca. This link starts the public demo experience.
         </p>
-        <WorkOrderExercise csv={readFileSync(join(process.cwd(), "public/examples/fleet-work-orders.csv"), "utf8")} />
         <section
           aria-labelledby="try-title"
           className="mt-16 border-t border-bone/20 pt-10"
