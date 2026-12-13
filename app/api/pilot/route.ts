@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
     if (resendKey) {
       try {
         const resend = new Resend(resendKey);
-        await resend.emails.send({
+        const { error: notificationError } = await resend.emails.send({
           from: process.env.RESEND_FROM_EMAIL || 'SyncAI <reports@syncai.ca>',
           to: internalRecipient,
           replyTo: email,
@@ -112,8 +112,11 @@ export async function POST(request: NextRequest) {
             `Additional context: ${notes || 'None'}`,
           ].join('\n'),
         });
-      } catch (emailError) {
-        console.error('Pilot intake notification failed:', emailError);
+        if (notificationError) {
+          console.error('Pilot intake notification rejected', { intakeId, error: notificationError.name });
+        }
+      } catch {
+        console.error('Pilot intake notification could not be confirmed', { intakeId });
       }
     }
 

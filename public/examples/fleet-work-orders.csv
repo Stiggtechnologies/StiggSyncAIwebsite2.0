@@ -1,0 +1,10 @@
+work_order_id,asset_id,created_date,complete_date,work_type,status,short_text
+WO-201,T-04,2026-10-01,2026-10-02,Corrective,Complete,Replaced leaking left front strut
+WO-202,T-07,2026-10-02,2026-10-03,Preventive,Complete,Scheduled front strut inspection
+WO-203,T-04,2026-10-03,2026-10-04,Corrective,Complete,Resealed right front suspension cylinder
+WO-204,T-09,2026-10-04,2026-10-05,Corrective,Complete,Replaced rear strut
+WO-205,T-07,2026-10-05,2026-10-06,Corrective,Complete,Repaired left front strut
+WO-201,T-04,2026-10-01,2026-10-02,Corrective,Complete,Replaced leaking left front strut
+WO-206,T-09,2026-10-06,,Corrective,Open,Front strut leak awaiting inspection
+WO-207,T-04,2026-10-07,2026-10-08,Corrective,Complete,Checked front strut after repeat leak report
+WO-208,T-09,2026-10-08,2026-10-09,Corrective,Complete,Changed front suspension cylinder seals

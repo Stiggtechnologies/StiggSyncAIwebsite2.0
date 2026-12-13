@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { WorkOrderExercise } from "./WorkOrderExercise";
 import { APP_PUBLIC_DEMO_URL } from "@/lib/site-links";
 import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
@@ -33,6 +36,7 @@ export default function DemoResourcePage() {
           Get a feel for how a question, supporting evidence and a proposed next
           action fit together before discussing SyncAI for your team.
         </p>
+        <WorkOrderExercise csv={readFileSync(join(process.cwd(), "public/examples/fleet-work-orders.csv"), "utf8")} />
         <a
           href={APP_PUBLIC_DEMO_URL}
           className="mt-9 inline-flex min-h-[48px] items-center justify-center rounded-sm bg-cyan-300 px-6 font-semibold text-ink hover:bg-cyan-200"
