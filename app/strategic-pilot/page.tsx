@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { buildContactEmailDraft, CONTACT_EMAIL } from '@/lib/contact-email';
 import { FurtherReading } from '@/components/insights/InsightReading';
 import { strategicPilotFurtherReading } from '@/lib/insights';
 import { APP_CUSTOMER_SIGN_IN_URL } from '@/lib/site-links';
@@ -40,6 +41,29 @@ type FormState = {
   primaryPain: string;
   message: string;
 };
+
+function PilotEmailFallback({ request }: { request: FormState }) {
+  const details = [
+    ['Role', request.title],
+    ['Industry', request.industry],
+    ['Asset or system', request.assetScope],
+    ['System of record', request.systemOfRecord],
+    ['Primary problem', request.primaryPain],
+    ['Additional context', request.message],
+  ].filter(([, value]) => value.trim()).map(([label, value]) => `${label}: ${value}`);
+  const draft = buildContactEmailDraft({ ...request, message: ['Strategic pilot request', ...details].join('\n') });
+
+  return (
+    <div className="mt-3 text-sm text-slate-300">
+      <a href={draft.href} className="font-semibold text-cyan-300 underline">Open this request in your email app</a>
+      <p className="mt-1">Review the draft and send it to {CONTACT_EMAIL}.</p>
+      <details className="mt-2">
+        <summary className="cursor-pointer">Copy the request manually</summary>
+        <textarea aria-label="Pilot request email draft" className={inputClass} rows={8} readOnly value={draft.text} />
+      </details>
+    </div>
+  );
+}
 
 const initialState: FormState = {
   name: '',
@@ -282,6 +306,7 @@ export default function StrategicPilotPage() {
                     {error ? (
                       <div role="alert" className="rounded-md border border-red-300/20 bg-red-300/10 px-4 py-3 text-sm text-red-200">
                         {error}
+                        <PilotEmailFallback request={formData} />
                       </div>
                     ) : null}
 
