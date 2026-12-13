@@ -18,3 +18,5 @@ WO-208,T-09,2026-10-08,2026-10-09,Corrective,Complete,Changed front suspension c
 ```
 
 Check whether you can trace each order in the answer to a row above. Would you have enough information to change a component, or only to investigate further? [Download the source CSV](fleet-work-orders.csv).
+
+Which part of this review would save you time, and what would you still need to check yourself? [Email Orville at SyncAI](mailto:outreach@syncai.ca?subject=SyncAI%20fleet%20exercise%20feedback) with your feedback or a time that works for a discovery call.
