@@ -64,20 +64,28 @@ function loadSource(path, requireDependency, env = {}) {
   const enabled = renderBooking(publicScheduler);
   assert(enabled.includes('id="book"') && enabled.includes('Meet with Orville Davis'));
   assert(enabled.includes(`href="${publicScheduler}">Choose a meeting time</a>`));
-  assert(!enabled.includes('id="other-hosts"'));
+  assert(!enabled.includes('Choose who to meet'));
   const team = renderBooking(publicScheduler, JSON.stringify([
     { name: 'Test Host', bookingUrl: 'https://scheduler.example.test/team' },
     { name: 'Duplicate', bookingUrl: 'https://scheduler.example.test/team' },
     { name: 'Invalid', bookingUrl: 'http://example.test' },
     { name: 'Orville Davis', bookingUrl: 'https://scheduler.example.test/other' }
   ]));
+  assert(team.includes('Choose who to meet'));
+  assert(team.includes(`href="${publicScheduler}">Meet with Orville Davis</a>`));
+  const emailAndCalendar = renderBooking(undefined, JSON.stringify([
+    { name: 'Test Host', bookingUrl: 'https://scheduler.example.test/team' }
+  ]));
+  assert(emailAndCalendar.includes('Choose who to meet'));
+  assert(emailAndCalendar.includes(`href="mailto:${CONTACT_EMAIL}?subject=SyncAI%20discovery%20call">Email Orville Davis to arrange a meeting</a>`));
+  assert(emailAndCalendar.includes('href="https://scheduler.example.test/team">Meet with Test Host</a>'));
   assert(team.includes('href="https://scheduler.example.test/team">Meet with Test Host</a>'));
   assert.equal((team.match(/Meet with Orville Davis/g) || []).length, 1);
   assert(!team.includes('Meet with Duplicate') && !team.includes('Meet with Invalid'));
-  assert(!renderBooking(publicScheduler, '{').includes('id="other-hosts"'));
+  assert(!renderBooking(publicScheduler, '{').includes('Choose who to meet'));
   for (const value of [undefined, 'http://example.test', 'https://user:pass@example.test', 'invalid']) {
     const fallback = renderBooking(value);
-    assert(fallback.includes(`href="mailto:${CONTACT_EMAIL}?subject=SyncAI%20discovery%20call">Request a meeting by email</a>`));
+    assert(fallback.includes(`href="mailto:${CONTACT_EMAIL}?subject=SyncAI%20discovery%20call">Email Orville Davis to arrange a meeting</a>`));
     assert(!fallback.includes('Choose a meeting time'));
   }
 

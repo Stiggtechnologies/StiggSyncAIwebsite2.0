@@ -81,16 +81,13 @@ export default function ContactPage() {
               Email us to ask about team access to the platform or a single agent, arrange an evaluation or product walkthrough, or plan onboarding. Tell us about your team and the operating question you want to address.
             </p>
             <section id="book" className="mt-8 scroll-mt-24" aria-labelledby="book-heading">
-              <h2 id="book-heading" className="text-2xl font-semibold text-white">Meet with Orville Davis</h2>
+              <h2 id="book-heading" className="text-2xl font-semibold text-white">{hosts.length ? 'Choose who to meet' : 'Meet with Orville Davis'}</h2>
               <p className="mt-3 text-sm leading-6 text-slate-300">Bring one downtime or maintenance problem. In a 30-minute discovery call, we’ll discuss your current process and whether a SyncAI evaluation makes sense.</p>
               <a className="mt-4 inline-flex rounded-lg bg-cyan-300 px-5 py-3 font-semibold text-slate-950"
                 href={bookingUrl ?? `mailto:${CONTACT_EMAIL}?subject=SyncAI%20discovery%20call`}>
-                {bookingUrl ? 'Choose a meeting time' : 'Request a meeting by email'}
+                {bookingUrl ? (hosts.length ? 'Meet with Orville Davis' : 'Choose a meeting time') : 'Email Orville Davis to arrange a meeting'}
               </a>
-            </section>
-            {hosts.length > 0 && (
-              <section className="mt-8" aria-labelledby="other-hosts">
-                <h2 id="other-hosts" className="text-xl font-semibold text-white">Other people you can meet</h2>
+              {hosts.length > 0 && (
                 <ul className="mt-3 space-y-2">
                   {hosts.map(({ name, url }) => (
                     <li key={url}>
@@ -98,8 +95,8 @@ export default function ContactPage() {
                     </li>
                   ))}
                 </ul>
-              </section>
-            )}
+              )}
+            </section>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-start">
               <Link
                 href="/strategic-pilot"
