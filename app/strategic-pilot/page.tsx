@@ -160,9 +160,14 @@ export default function StrategicPilotPage() {
                   <p className="mt-3 max-w-lg text-sm leading-6 text-slate-400">
                     Your request has been recorded in SyncAI’s pilot-intake workflow. A member of the team can now review the operating context you submitted and follow up using the email provided.
                   </p>
-                  <Link href="/" className="mt-8 inline-flex text-sm font-semibold text-cyan-300 hover:text-cyan-200">
-                    Return to SyncAI →
-                  </Link>
+                  <div className="mt-8 flex flex-wrap gap-6 text-sm font-semibold">
+                    <Link href="/contact#book" className="text-cyan-300 hover:text-cyan-200">
+                      Arrange a discovery call
+                    </Link>
+                    <Link href="/" className="text-slate-300 hover:text-white">
+                      Return to SyncAI →
+                    </Link>
+                  </div>
                 </div>
               ) : (
                 <>
