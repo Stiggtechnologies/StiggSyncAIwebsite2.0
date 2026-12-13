@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { WorkOrderExercise } from "./WorkOrderExercise";
 import { APP_PUBLIC_DEMO_URL } from "@/lib/site-links";
 import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
@@ -42,21 +45,7 @@ export default function DemoResourcePage() {
         <p className="mt-4 text-sm text-bone/60">
           Opens app.syncai.ca. This link starts the public demo experience.
         </p>
-        <section id="work-order-exercise" aria-labelledby="exercise-heading" className="mt-14 border-t border-bone/20 pt-10">
-          <h2 id="exercise-heading" className="text-3xl font-semibold">Which truck needs a closer look?</h2>
-          <p className="mt-4 max-w-2xl leading-7 text-bone/70">
-            Download nine fictional work-order rows. Open the CSV as text and paste all nine rows and the question below together into the public demo.
-          </p>
-          <blockquote className="my-5 max-w-2xl border-l-2 border-cyan-300 pl-4 leading-7">
-            Which truck merits a front strut review? Count each completed corrective order once.
-            Our fleet also calls a front strut a front suspension cylinder. Show the order IDs
-            for each truck and the leading truck’s share. What evidence and whose approval
-            would we still need before changing a component?
-          </blockquote>
-          <a href="/examples/fleet-work-orders.csv" download className="inline-flex min-h-[44px] items-center font-semibold text-cyan-300 underline">
-            Download synthetic work orders (CSV)
-          </a>
-        </section>
+        <WorkOrderExercise csv={readFileSync(join(process.cwd(), "public/examples/fleet-work-orders.csv"), "utf8")} />
         <section
           aria-labelledby="try-title"
           className="mt-16 border-t border-bone/20 pt-10"
