@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 
-const question = "Which truck merits a front strut review? Count each completed corrective order once. Our fleet also calls a front strut a front suspension cylinder. Show the order IDs for each truck and the leading truck’s share. What evidence and whose approval would we still need before changing a component?";
+const question = "Which truck merits a front suspension strut review? Count distinct completed corrective front strut work orders, treating front suspension cylinder as another name for a front strut. List the qualifying IDs by truck, the leading truck’s share, and what evidence you would need before recommending a component change. Does the extract identify who can authorize that change?";
 
 export function WorkOrderExercise({ csv }: { csv: string }) {
   const [status, setStatus] = useState("");
