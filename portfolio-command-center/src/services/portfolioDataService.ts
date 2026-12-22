@@ -25,6 +25,19 @@ function getAIMSupabase(): SupabaseClient | null {
 
 // Simulated data service - will be replaced with real API calls
 export class PortfolioDataService {
+  // Local demonstration only. Never fall through to configured API clients.
+  async getDemoSnapshots(): Promise<CompanySnapshot[]> {
+    return PORTFOLIO_COMPANIES.map(config => {
+      switch (config.id) {
+        case 'aim': return this.getAIMEnhancedMockSnapshot(config);
+        case 'stigg': return this.getStiggSnapshot(config);
+        case 'real-estate': return this.getRealEstateSnapshot(config);
+        case 'pe-fund': return this.getPEFundSnapshot(config);
+        default: return this.getDefaultSnapshot(config);
+      }
+    });
+  }
+
   
   async getAllCompanySnapshots(): Promise<CompanySnapshot[]> {
     const snapshots = await Promise.all(
