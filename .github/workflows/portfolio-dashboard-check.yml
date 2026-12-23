@@ -1,0 +1,28 @@
+name: Portfolio dashboard verification
+on:
+  pull_request:
+    paths:
+      - 'portfolio-command-center/**'
+      - '.github/workflows/portfolio-dashboard-check.yml'
+permissions:
+  contents: read
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: portfolio-command-center
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: portfolio-command-center/package-lock.json
+      - name: Check evidence gate
+        run: node --test tests/evidence-gate.test.mjs
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Typecheck and build isolated dashboard
+        run: npm run build

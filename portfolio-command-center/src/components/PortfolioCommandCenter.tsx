@@ -14,21 +14,44 @@ import { LiveActivityFeed } from './LiveActivityFeed';
 
 type ViewTab = 'overview' | 'projects';
 
+// The existing snapshot provider mixes estimates, placeholders and incomplete
+// integrations. Until an authenticated, authoritative metric contract is in
+// place, fail closed rather than expose the legacy overview as actual results.
 export default function PortfolioCommandCenter() {
+  const [showDemo, setShowDemo] = useState(false);
+  if (import.meta.env.DEV && showDemo) {
+    return <LegacyDemoOverview />;
+  }
+  return (
+    <main className="min-h-screen bg-gray-50 p-8">
+      <section className="max-w-3xl mx-auto bg-white border border-gray-200 rounded-xl p-6">
+        <h1 className="text-xl font-bold">Portfolio Command Center</h1>
+        <p role="status" className="mt-4 text-gray-700">
+          Verified performance data unavailable. Revenue, EBITDA, marketing
+          performance and operational alerts are not yet connected to
+          authoritative, period-matched sources. Unavailable does not mean zero
+          or all clear.
+        </p>
+        {import.meta.env.DEV && (
+          <button className="mt-4 underline" onClick={() => setShowDemo(true)}>
+            Open local synthetic demo (not business results)
+          </button>
+        )}
+      </section>
+    </main>
+  );
+}
+
+function LegacyDemoOverview() {
   const [snapshots, setSnapshots] = useState<CompanySnapshot[]>([]);
   const [loading, setLoading] = useState(true);
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
   const [_selectedCompany, setSelectedCompany] = useState<string | null>(null);
-  const [dataSource, setDataSource] = useState<'live' | 'mock'>('mock');
+  const dataSource: string = 'mock';
   const [activeTab, setActiveTab] = useState<ViewTab>('overview');
 
   useEffect(() => {
-    // Check if AIM Supabase is configured
-    const aimUrl = import.meta.env.VITE_AIM_SUPABASE_URL;
-    const aimKey = import.meta.env.VITE_AIM_SUPABASE_KEY;
-    if (aimUrl && aimKey) {
-      setDataSource('live');
-    }
+    // Demo mode never queries live company data.
     
     loadData();
     const interval = setInterval(loadData, 300000); // Refresh every 5 minutes
@@ -38,7 +61,7 @@ export default function PortfolioCommandCenter() {
   async function loadData() {
     try {
       setLoading(true);
-      const data = await portfolioDataService.getAllCompanySnapshots();
+      const data = await portfolioDataService.getDemoSnapshots();
       setSnapshots(data);
       setLastRefresh(new Date());
     } catch (error) {
@@ -101,7 +124,7 @@ export default function PortfolioCommandCenter() {
               </div>
               <div>
                 <h1 className="text-xl font-bold text-gray-900">Portfolio Command Center</h1>
-                <p className="text-xs text-gray-500">Real-time executive intelligence</p>
+                <p className="text-xs text-gray-500">Local synthetic demonstration</p>
               </div>
             </div>
             <div className="flex items-center gap-4">
@@ -124,7 +147,7 @@ export default function PortfolioCommandCenter() {
                 )}
               </div>
               <span className="text-sm text-gray-500 hidden md:inline">
-                Last updated: {lastRefresh.toLocaleTimeString()}
+                Demo refreshed: {lastRefresh.toLocaleTimeString()}
               </span>
               <button
                 onClick={loadData}
@@ -185,7 +208,7 @@ export default function PortfolioCommandCenter() {
               <div className="flex items-center gap-3">
                 <AlertTriangle className="w-5 h-5 text-yellow-600" />
                 <span className="text-sm text-yellow-800">
-                  Showing mock data. Connect AIMOS Supabase to see live metrics.
+                  Synthetic demonstration only. No figures, alerts or statuses are verified business results.
                 </span>
               </div>
               <a 
